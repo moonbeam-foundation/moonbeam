@@ -1,6 +1,11 @@
 #!/bin/bash
+set -eo pipefail
 
-find . -name "Cargo.toml" -not -path "*/target/*" -exec toml-sort {} \;
+find . -name "Cargo.toml" -not -path "*/target/*" -exec bash -c '
+  for manifest; do
+    toml-sort "$manifest" || exit $?
+  done
+' bash {} +
 
 CMD="git diff --name-only"
 
